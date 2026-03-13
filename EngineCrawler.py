@@ -2,8 +2,14 @@
 # -*- coding: utf-8 -*-
 
 import multiprocessing
+import os
+import sys
 
-from lib import my_parser
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+if CURRENT_DIR not in sys.path:
+    sys.path.insert(0, CURRENT_DIR)
+
+import lib.my_parser as my_parser
 from lib.engines import baidu
 from lib.engines import ecosia
 from lib.engines import google
