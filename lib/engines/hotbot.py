@@ -23,7 +23,7 @@ class Hotbot_enum(my_enumerator.Enumrator_base_threaded):
 
     def _get_page(self):
         pages = []
-        for pn in range(0,(self.page-1)*10,10):
+        for pn in range(0, self.page * 10, 10):
             pages.append(pn)
         return pages
 
@@ -41,9 +41,17 @@ class Hotbot_enum(my_enumerator.Enumrator_base_threaded):
 
     def _extract_url(self,resp):
         soup = BeautifulSoup(resp.text, "lxml")
-        div_tags = soup.find_all('div', 'site-title')
+        div_tags = soup.find_all('div', 'site-title') or soup.select('a[href^="http"]')
         for div_tag in div_tags:
+            if div_tag.name == 'a':
+                url = div_tag.get('href')
+                if url:
+                    self.urls.append(url)
+                    print('[-]Hotbot: ' + url)
+                continue
             for a_tag in div_tag:
-                url = a_tag['href']
+                url = a_tag.get('href', '')
+                if not url:
+                    continue
                 self.urls.append(url)
-                print '[-]Hotbot: ' + url
+                print('[-]Hotbot: ' + url)

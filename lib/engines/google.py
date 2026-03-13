@@ -13,9 +13,9 @@ class Google_enum(my_enumerator.Enumrator_base_threaded):
     '''
     def __init__(self,options,q=None):
         super(Google_enum,self).__init__(options,q=q)
-        self.base_url = 'http://google.answer.run/search?q={}&start={}'
+        self.base_url = 'https://www.google.com/search?q={}&start={}'
         self.headers = {
-            'Host':'google.answer.run',
+            'Host':'www.google.com',
             'User-Agent':'Mozilla/5.0 (X11; Linux x86_64; rv:52.0) Gecko/20100101 Firefox/52.0',
             'Upgrade-Insecure-Requests':'1',
         }
@@ -24,7 +24,7 @@ class Google_enum(my_enumerator.Enumrator_base_threaded):
     def _get_page(self):
 
         pages = []
-        for pn in range(0,(self.page -1 ) * 10,10):
+        for pn in range(0, self.page * 10, 10):
             pages.append(pn)
         return pages
 
@@ -43,18 +43,18 @@ class Google_enum(my_enumerator.Enumrator_base_threaded):
 
     def _extract_url(self,resp):
         soup = BeautifulSoup(resp.text, "lxml")
-        cite_tages = soup.select("h3 a")
+        cite_tages = soup.select("h3 a") or soup.select('a[href^="http"]')
         for cite_tage in cite_tages:
-            url = cite_tage['href']
+            url = cite_tage.get('href', '')
             if url.startswith('http') or url.startswith('https'):
                 self.urls.append(url)
-                print '[-]Google: ' + url
+                print('[-]Google: ' + url)
             else:
                 pass
 
     def _check_response_errors(self,resp):
         if 'Our systems have detected unusual traffic' in resp:
-            print '[!] Error Google probably now is blocking our requests'
-            print '[~] Finished now the Google Enumeration ......'
+            print('[!] Error Google probably now is blocking our requests')
+            print('[~] Finished now the Google Enumeration ......')
             return False
         return True

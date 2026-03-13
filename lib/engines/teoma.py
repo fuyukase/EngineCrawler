@@ -21,7 +21,7 @@ class Teoma_enum(my_enumerator.Enumrator_base_threaded):
 
     def _get_page(self):
         pages = []
-        for pn in range(1,self.page,1):
+        for pn in range(1, self.page + 1, 1):
             pages.append(pn)
         return pages
 
@@ -43,4 +43,4 @@ class Teoma_enum(my_enumerator.Enumrator_base_threaded):
         for cite_tag in cite_tags:
             url = cite_tag.get_text()
             self.urls.append(url)
-            print '[-]Teoma: ' + cite_tag.get_text()
+            print('[-]Teoma: ' + cite_tag.get_text())

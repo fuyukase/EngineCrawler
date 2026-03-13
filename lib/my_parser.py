@@ -18,7 +18,7 @@ def parse_args():
     return parser.parse_args()
 
 def banner():
-    print """
+    print("""
  _____             _             ____                    _           
 | ____|_ __   __ _(_)_ __   ___ / ___|_ __ __ ___      _| | ___ _ __ 
 |  _| | '_ \ / _` | | '_ \ / _ \ |   | '__/ _` \ \ /\ / / |/ _ \ '__|
@@ -26,10 +26,10 @@ def banner():
 |_____|_| |_|\__, |_|_| |_|\___|\____|_|  \__,_| \_/\_/ |_|\___|_|   
              |___/   
                 # Coded By Farmsec - @answer
-    """
+    """)
 
 def parser_error(errmsg):
     banner()
-    print "Usage: python " + sys.argv[0] + " [Options] use -h for help"
-    print "Error: " + errmsg
+    print("Usage: python " + sys.argv[0] + " [Options] use -h for help")
+    print("Error: " + errmsg)
     sys.exit()

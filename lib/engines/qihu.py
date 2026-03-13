@@ -40,12 +40,18 @@ class Qihu360_enum(my_enumerator.Enumrator_base_threaded):
 
     def _extract_url(self,resp):
         soup = BeautifulSoup(resp.text, 'lxml')
-        h3_tags = soup.find_all('h3', "res-title")
+        h3_tags = soup.find_all('h3', "res-title") or soup.select('a[href^="http"]')
         for h3_tag in h3_tags:
+            if h3_tag.name == 'a':
+                href_url = h3_tag.get('href', '')
+                if href_url:
+                    print('[-]360: ' + href_url)
+                    self.urls.append(href_url)
+                continue
             for a_tag in h3_tag:
                 try:
                     data_url = a_tag['data-url']
-                    print '[-]360: ' + data_url
+                    print('[-]360: ' + data_url)
                     self.urls.append(data_url)
                 except TypeError:
                     pass
@@ -53,7 +59,7 @@ class Qihu360_enum(my_enumerator.Enumrator_base_threaded):
                    # = = 捕获了一个异常 调试代码的时候发现还有一个......
                     try:
                         href_url = a_tag['href']
-                        print '[-]360: ' + a_tag['href']  # 现在可以打印获取a_tag['href']中的数据了
+                        print('[-]360: ' + a_tag['href'])  # 现在可以打印获取a_tag['href']中的数据了
                         self.urls.append(href_url)
                     except KeyError:
                        pass

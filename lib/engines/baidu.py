@@ -3,6 +3,7 @@
 
 from lib import my_enumerator
 from bs4 import BeautifulSoup
+import re
 
 class Baidu_enum(my_enumerator.Enumrator_base_threaded):
 
@@ -21,7 +22,7 @@ class Baidu_enum(my_enumerator.Enumrator_base_threaded):
         '''获取要爬取的网页数量'''
 
         pages = []
-        for pn in range(0,(self.page - 1) * 10,10):
+        for pn in range(0, self.page * 10, 10):
             pages.append(pn)
         return pages
 
@@ -43,14 +44,17 @@ class Baidu_enum(my_enumerator.Enumrator_base_threaded):
         '''从返回的html中提取url'''
 
         soup = BeautifulSoup(resp.text, "lxml")
-        html_divs = soup.find_all("a", attrs={'data-click': re.compile(r'.'), 'class': None})
+        html_divs = soup.find_all("a", attrs={'data-click': re.compile(r'.'), 'class': None}) or soup.select('h3 a')
         for div in html_divs:
             try:
-                response = self.session.get(div['href'], headers=self.headers, timeout=self.timeout)
+                href = div.get('href', '')
+                if not href:
+                    continue
+                response = self.session.get(href, headers=self.headers, timeout=self.timeout)
                 if response.status_code == 200:
                     url = response.url
                     self.urls.append(url)
-                    print  '[-]Baidu: ' + url
+                    print('[-]Baidu: ' + url)
             except Exception:
                 pass
 
