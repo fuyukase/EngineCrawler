@@ -2,7 +2,6 @@
 # -*- coding: utf-8 -*-
 
 from lib import my_enumerator
-from bs4 import BeautifulSoup
 import re
 
 class Baidu_enum(my_enumerator.Enumrator_base_threaded):
@@ -43,7 +42,7 @@ class Baidu_enum(my_enumerator.Enumrator_base_threaded):
 
         '''从返回的html中提取url'''
 
-        soup = BeautifulSoup(resp.text, "lxml")
+        soup = my_enumerator.build_soup(resp.text)
         html_divs = soup.find_all("a", attrs={'data-click': re.compile(r'.'), 'class': None}) or soup.select('h3 a')
         for div in html_divs:
             try:

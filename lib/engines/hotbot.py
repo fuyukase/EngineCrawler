@@ -2,7 +2,6 @@
 # -*- coding: utf-8 -*-
 
 from lib import my_enumerator
-from bs4 import BeautifulSoup
 
 class Hotbot_enum(my_enumerator.Enumrator_base_threaded):
 
@@ -40,7 +39,7 @@ class Hotbot_enum(my_enumerator.Enumrator_base_threaded):
         return self.urls
 
     def _extract_url(self,resp):
-        soup = BeautifulSoup(resp.text, "lxml")
+        soup = my_enumerator.build_soup(resp.text)
         div_tags = soup.find_all('div', 'site-title') or soup.select('a[href^="http"]')
         for div_tag in div_tags:
             if div_tag.name == 'a':

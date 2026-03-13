@@ -2,7 +2,6 @@
 # -*- coding: utf-8 -*-
 
 from lib import my_enumerator
-from bs4 import BeautifulSoup
 
 class Google_enum(my_enumerator.Enumrator_base_threaded):
 
@@ -42,7 +41,7 @@ class Google_enum(my_enumerator.Enumrator_base_threaded):
         return self.urls
 
     def _extract_url(self,resp):
-        soup = BeautifulSoup(resp.text, "lxml")
+        soup = my_enumerator.build_soup(resp.text)
         cite_tages = soup.select("h3 a") or soup.select('a[href^="http"]')
         for cite_tage in cite_tages:
             url = cite_tage.get('href', '')

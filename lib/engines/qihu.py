@@ -2,7 +2,6 @@
 # -*- coding: utf-8 -*-
 
 from lib import my_enumerator
-from bs4 import BeautifulSoup
 
 class Qihu360_enum(my_enumerator.Enumrator_base_threaded):
 
@@ -39,7 +38,7 @@ class Qihu360_enum(my_enumerator.Enumrator_base_threaded):
         return self.urls
 
     def _extract_url(self,resp):
-        soup = BeautifulSoup(resp.text, 'lxml')
+        soup = my_enumerator.build_soup(resp.text)
         h3_tags = soup.find_all('h3', "res-title") or soup.select('a[href^="http"]')
         for h3_tag in h3_tags:
             if h3_tag.name == 'a':

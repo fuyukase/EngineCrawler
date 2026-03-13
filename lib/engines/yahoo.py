@@ -3,7 +3,6 @@
 
 from urllib.parse import unquote
 from lib import my_enumerator
-from bs4 import BeautifulSoup
 
 class Yahoo_enum(my_enumerator.Enumrator_base_threaded):
 
@@ -44,7 +43,7 @@ class Yahoo_enum(my_enumerator.Enumrator_base_threaded):
         http://berkeleyrecycling.org/page.php?id=1
         /RK=2/RS=6rTzLqNgZrFS8Kb4ivPrFbBBuFs-'
         '''
-        soup = BeautifulSoup(resp.text, "lxml")
+        soup = my_enumerator.build_soup(resp.text)
         try:
             a_tags = soup.find_all("a", " ac-algo fz-l ac-21th lh-24") or soup.select('a[href]')
             for a_tag in a_tags:
