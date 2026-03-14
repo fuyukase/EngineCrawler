@@ -3,6 +3,7 @@
 
 from lib import my_enumerator
 import re
+from urllib.parse import urljoin, urlparse
 
 class Baidu_enum(my_enumerator.Enumrator_base_threaded):
 
@@ -46,14 +47,28 @@ class Baidu_enum(my_enumerator.Enumrator_base_threaded):
         html_divs = soup.find_all("a", attrs={'data-click': re.compile(r'.'), 'class': None}) or soup.select('h3 a')
         for div in html_divs:
             try:
-                href = div.get('href', '')
+                href = div.get('href', '').strip()
                 if not href:
                     continue
-                response = self.session.get(href, headers=self.headers, timeout=self.timeout)
-                if response.status_code == 200:
-                    url = response.url
-                    self.urls.append(url)
-                    print('[-]Baidu: ' + url)
+
+                # Baidu页面经常返回相对链接，先补全。
+                href = urljoin('https://www.baidu.com', href)
+
+                # 若已经是直链并且非百度站内链接，直接保存。
+                host = urlparse(href).netloc.lower()
+                if host and 'baidu.com' not in host and href.startswith(('http://', 'https://')):
+                    self.urls.append(href)
+                    print('[-]Baidu: ' + href)
+                    continue
+
+                # 对百度中转链接尝试跟随跳转；不强制 status_code==200，避免 30x 被误判丢失。
+                response = self.session.get(href, headers=self.headers, timeout=self.timeout, allow_redirects=True)
+                final_url = response.url
+                final_host = urlparse(final_url).netloc.lower()
+
+                if final_url.startswith(('http://', 'https://')) and final_host and 'baidu.com' not in final_host:
+                    self.urls.append(final_url)
+                    print('[-]Baidu: ' + final_url)
             except Exception:
                 pass
 
