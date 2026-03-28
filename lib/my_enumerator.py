@@ -5,6 +5,15 @@ from time import sleep
 import requests
 import threading
 import multiprocessing
+from bs4 import BeautifulSoup
+
+
+def build_soup(html_text):
+    """Build BeautifulSoup with lxml when available, fallback to html.parser."""
+    try:
+        return BeautifulSoup(html_text, "lxml")
+    except Exception:
+        return BeautifulSoup(html_text, "html.parser")
 
 class Enumrator_base(object):
 

@@ -2,8 +2,7 @@
 # -*- coding: utf-8 -*-
 
 from lib import my_enumerator
-from bs4 import BeautifulSoup
-from urllib import quote
+from urllib.parse import quote
 
 class Ecosia_enum(my_enumerator.Enumrator_base_threaded):
 
@@ -41,9 +40,11 @@ class Ecosia_enum(my_enumerator.Enumrator_base_threaded):
         return self.urls
 
     def _extract_url(self, resp):
-        soup = BeautifulSoup(resp.text, "lxml")
-        a_tags = soup.find_all('a', 'result-url js-result-url')
+        soup = my_enumerator.build_soup(resp.text)
+        a_tags = soup.find_all('a', 'result-url js-result-url') or soup.select('a[href^="http"]')
         for a_tag in a_tags:
-            url = a_tag['href']
+            url = a_tag.get('href', '')
+            if not url.startswith('http'):
+                continue
             self.urls.append(url)
-            print '[-]Ecosia: ' + url
+            print('[-]Ecosia: ' + url)

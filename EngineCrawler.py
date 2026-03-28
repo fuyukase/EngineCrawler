@@ -2,8 +2,14 @@
 # -*- coding: utf-8 -*-
 
 import multiprocessing
+import os
+import sys
 
-from lib import my_parser
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+if CURRENT_DIR not in sys.path:
+    sys.path.insert(0, CURRENT_DIR)
+
+import lib.my_parser as my_parser
 from lib.engines import baidu
 from lib.engines import ecosia
 from lib.engines import google
@@ -17,7 +23,8 @@ from lib.common import write_file
 def main(args_options):
     search_engines = args_options.engines
     output = args_options.output
-    urls_queue = multiprocessing.Manager().list()  # url队列
+    is_windows = (os.name == 'nt')
+    urls_queue = [] if is_windows else multiprocessing.Manager().list()  # url队列
 
     supported_engines = {
         'baidu':baidu.Baidu_enum,
@@ -46,10 +53,16 @@ def main(args_options):
                 chosen_enums.append(supported_engines[engine.lower()])  # 选择搜索引擎
 
     enums = [enum(args_options, q=urls_queue) for enum in chosen_enums]  # 列表生成式生成搜索引擎类的实例
-    for enum in enums:
-        enum.start()  # 启动搜索引擎爬取url
-    for enum in enums:
-        enum.join()
+    if is_windows:
+        # Windows 默认 spawn，需要 pickle 进程对象；当前引擎对象内含不可 pickle 成员。
+        # 为保证可用性，Windows 下改为顺序执行。
+        for enum in enums:
+            urls_queue.extend(enum.send_request())
+    else:
+        for enum in enums:
+            enum.start()  # 启动搜索引擎爬取url
+        for enum in enums:
+            enum.join()
 
     urls = set(urls_queue)  # set对url去重
     write_file(output,urls)

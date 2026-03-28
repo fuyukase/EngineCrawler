@@ -2,7 +2,6 @@
 # -*- coding: utf-8 -*-
 
 from lib import my_enumerator
-from bs4 import BeautifulSoup
 
 class Teoma_enum(my_enumerator.Enumrator_base_threaded):
 
@@ -21,7 +20,7 @@ class Teoma_enum(my_enumerator.Enumrator_base_threaded):
 
     def _get_page(self):
         pages = []
-        for pn in range(1,self.page,1):
+        for pn in range(1, self.page + 1, 1):
             pages.append(pn)
         return pages
 
@@ -38,9 +37,9 @@ class Teoma_enum(my_enumerator.Enumrator_base_threaded):
         return self.urls
 
     def _extract_url(self,resp):
-        soup = BeautifulSoup(resp.text, "lxml")
+        soup = my_enumerator.build_soup(resp.text)
         cite_tags = soup.find_all('cite', 'algo-display-url')
         for cite_tag in cite_tags:
             url = cite_tag.get_text()
             self.urls.append(url)
-            print '[-]Teoma: ' + cite_tag.get_text()
+            print('[-]Teoma: ' + cite_tag.get_text())

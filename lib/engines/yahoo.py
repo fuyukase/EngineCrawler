@@ -1,9 +1,8 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-from urllib import unquote
+from urllib.parse import unquote
 from lib import my_enumerator
-from bs4 import BeautifulSoup
 
 class Yahoo_enum(my_enumerator.Enumrator_base_threaded):
 
@@ -20,7 +19,7 @@ class Yahoo_enum(my_enumerator.Enumrator_base_threaded):
     def _get_page(self):
 
         pages = []
-        for pn in range(0,(self.page - 1) * 10,10):
+        for pn in range(0, self.page * 10, 10):
             pages.append(pn)
         return pages
 
@@ -44,20 +43,26 @@ class Yahoo_enum(my_enumerator.Enumrator_base_threaded):
         http://berkeleyrecycling.org/page.php?id=1
         /RK=2/RS=6rTzLqNgZrFS8Kb4ivPrFbBBuFs-'
         '''
-        soup = BeautifulSoup(resp.text, "lxml")
+        soup = my_enumerator.build_soup(resp.text)
         try:
-            a_tags = soup.find_all("a", " ac-algo fz-l ac-21th lh-24")
+            a_tags = soup.find_all("a", " ac-algo fz-l ac-21th lh-24") or soup.select('a[href]')
             for a_tag in a_tags:
                 yahoo_encryption_url = a_tag['href']
+                if yahoo_encryption_url.startswith('http') and 'r.search.yahoo.com' not in yahoo_encryption_url:
+                    self.urls.append(yahoo_encryption_url)
+                    print('[-]Yahoo: ' + yahoo_encryption_url)
+                    continue
                 yahoo_decrypt_url = unquote(yahoo_encryption_url)   # 解码
                 split_url = yahoo_decrypt_url.split('http://')
                 if len(split_url) == 1:
                     result_https_url = 'https://' + split_url[0].split('https://')[1].split('/R')[0] # 获取返回https协议的url
                     self.urls.append(result_https_url)
-                    print '[-]Yahoo: ' + result_https_url
+                    print('[-]Yahoo: ' + result_https_url)
                 else:
+                    if len(split_url) < 3:
+                        continue
                     result_http_url = 'http://' + split_url[2].split('/R')[0] # 获取返回http协议的url
-                    print '[-]Yahoo: ' + result_http_url
+                    print('[-]Yahoo: ' + result_http_url)
                     self.urls.append(result_http_url)
         except Exception:
             pass
